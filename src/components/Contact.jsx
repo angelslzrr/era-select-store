@@ -14,7 +14,7 @@ export default function Contact() {
   useReveal(ref)
 
   return (
-    <section ref={ref} id="contacto" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
+    <section ref={ref} id="contacto" className="mx-auto max-w-7xl px-5 pt-4 pb-24 md:px-10 md:pt-8 md:pb-32">
       <div className="grid items-center gap-12 rounded-[2rem] bg-peach p-8 md:p-14 lg:grid-cols-2 lg:gap-16 lg:p-20">
         <div>
           <h2 data-reveal="0" className="font-serif text-4xl font-bold leading-tight text-ink md:text-5xl">

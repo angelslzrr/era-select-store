@@ -2,12 +2,20 @@ import { useRef, useState } from 'react'
 import { MessageCircle, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { WHATSAPP_NUMBER } from './Navbar'
 import useReveal from '../hooks/useReveal'
-import { productsData, categoryOrder, buildPages } from '../data/productsData'
+import { catalogConfig, productsData, categoryOrder, buildPages } from '../data/productsData'
 
 const orderLink = (title, price) => {
+  if (!catalogConfig.showPrices) {
+    return (
+      `https://wa.me/${WHATSAPP_NUMBER}?text=` +
+      encodeURIComponent(`¡Hola Era Select Store! Quisiera consultar el precio de: ${title}`)
+    )
+  }
   const priceText = price === 'S/ 00.00' ? '' : ` por ${price}`
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=` +
+  return (
+    `https://wa.me/${WHATSAPP_NUMBER}?text=` +
     encodeURIComponent(`¡Hola Era Select Store! Me interesa: ${title}${priceText}`)
+  )
 }
 // Los archivos originales tienen espacios en el nombre.
 const src = (path) => encodeURI(path)
@@ -37,7 +45,7 @@ function FeaturedCard({ p, eager = false }) {
           {p.title}
         </h4>
         {/* Renderizado condicional del precio */}
-        {p.price !== 'S/ 00.00' && (
+        {catalogConfig.showPrices && p.price !== 'S/ 00.00' && (
           <p className="mt-2 font-semibold text-white/90 text-xl tabular-nums tracking-tight">
             {p.price}
           </p>
@@ -46,10 +54,21 @@ function FeaturedCard({ p, eager = false }) {
           href={orderLink(p.title, p.price)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Pedir ${p.title} por WhatsApp`}
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 font-bold text-slate transition-[transform,background-color] duration-200 ease-[var(--ease-snap)] hover:bg-white active:scale-[0.97]"
+          aria-label={
+            catalogConfig.showPrices
+              ? `Pedir ${p.title} por WhatsApp`
+              : `Consultar precio de ${p.title} por WhatsApp`
+          }
+          className="mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-cream px-5 py-2.5 text-sm font-bold text-slate transition-[transform,background-color] duration-200 ease-[var(--ease-snap)] hover:bg-white active:scale-[0.97] sm:text-base"
         >
-          <MessageCircle size={18} /> Pedir por WhatsApp
+          <MessageCircle size={18} />{' '}
+          {catalogConfig.showPrices ? (
+            'Pedir por WhatsApp'
+          ) : (
+            <>
+              Consultar por WhatsApp <ArrowUpRight size={16} />
+            </>
+          )}
         </a>
       </div>
     </article>
@@ -58,8 +77,8 @@ function FeaturedCard({ p, eager = false }) {
 
 function RowCard({ p }) {
   return (
-    <article className="group flex flex-1 items-center gap-4 rounded-3xl border border-gold/20 bg-white p-3.5 transition-colors duration-300 ease-out hover:bg-[#f4f0ea] sm:gap-5 sm:p-4">
-      <div className="aspect-square w-28 shrink-0 overflow-hidden rounded-2xl bg-peach sm:w-36">
+    <article className="group flex flex-1 items-center gap-3.5 rounded-3xl border border-gold/20 bg-white p-3.5 transition-colors duration-300 ease-out hover:bg-[#f4f0ea] sm:gap-5 sm:p-4">
+      <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-2xl bg-peach sm:w-36">
         <img
           src={src(p.image)}
           alt={`${p.title} – ${p.tag}`}
@@ -73,7 +92,7 @@ function RowCard({ p }) {
         <h4 className="mt-0.5 text-lg font-bold leading-snug text-ink md:text-xl">{p.title}</h4>
         <p className="mt-1 text-[0.95rem] leading-relaxed text-ink">{p.description}</p>
         {/* Renderizado condicional del precio */}
-        {p.price !== 'S/ 00.00' && (
+        {catalogConfig.showPrices && p.price !== 'S/ 00.00' && (
           <span className="mt-2.5 font-semibold text-stone-800 text-lg tabular-nums tracking-tight">
             {p.price}
           </span>
@@ -82,10 +101,26 @@ function RowCard({ p }) {
           href={orderLink(p.title, p.price)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Pedir ${p.title} por WhatsApp`}
-          className="mt-1.5 inline-flex w-fit items-center gap-1.5 font-bold text-slate underline-offset-4 transition-transform duration-200 ease-[var(--ease-snap)] hover:underline active:scale-[0.97]"
+          aria-label={
+            catalogConfig.showPrices
+              ? `Pedir ${p.title} por WhatsApp`
+              : `Consultar precio de ${p.title} por WhatsApp`
+          }
+          className={
+            catalogConfig.showPrices
+              ? 'mt-1.5 inline-flex w-fit items-center gap-1.5 font-bold text-slate underline-offset-4 transition-transform duration-200 ease-[var(--ease-snap)] hover:underline active:scale-[0.97]'
+              : 'mt-3 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/25 bg-cream px-3 py-1.5 text-xs font-bold text-slate transition-[transform,background-color,color,border-color] duration-200 ease-[var(--ease-snap)] hover:border-slate hover:bg-slate hover:text-white active:scale-[0.97] sm:px-3.5 sm:text-sm'
+          }
         >
-          Pedir por WhatsApp <ArrowUpRight size={16} />
+          {catalogConfig.showPrices ? (
+            <>
+              Pedir por WhatsApp <ArrowUpRight size={16} />
+            </>
+          ) : (
+            <>
+              Consultar por WhatsApp <ArrowUpRight size={14} />
+            </>
+          )}
         </a>
       </div>
     </article>
@@ -130,8 +165,13 @@ function PageDots({ total, current, onSelect, category }) {
 function CategoryShowcase({ category, items, priority = false }) {
   const pages = buildPages(items)
   const [page, setPage] = useState(0)
-  const current = pages[page]
+
+  if (pages.length === 0) return null
+
+  const safePage = Math.min(page, pages.length - 1)
+  const current = pages[safePage]
   const multi = pages.length > 1
+  const hasStack = current.stack.length > 0
 
   const go = (delta) => setPage((p) => (p + delta + pages.length) % pages.length)
 
@@ -140,15 +180,19 @@ function CategoryShowcase({ category, items, priority = false }) {
       <h3 className="mb-6 font-serif text-2xl font-bold text-ink md:text-3xl">{category}</h3>
 
       <div
-        key={`${category}-${page}`}
-        className="page-in grid gap-5 lg:min-h-[36rem] lg:grid-cols-[1.1fr_1fr]"
+        key={`${category}-${safePage}`}
+        className={`page-in grid gap-5 lg:min-h-[36rem] ${
+          hasStack ? 'lg:grid-cols-[1.1fr_1fr]' : 'lg:grid-cols-1'
+        }`}
       >
-        <FeaturedCard p={current.featured} eager={priority && page === 0} />
-        <div className="flex flex-col gap-5">
-          {current.stack.map((p) => (
-            <RowCard key={p.id} p={p} />
-          ))}
-        </div>
+        <FeaturedCard p={current.featured} eager={priority && safePage === 0} />
+        {hasStack && (
+          <div className="flex flex-col gap-5">
+            {current.stack.map((p) => (
+              <RowCard key={p.id} p={p} />
+            ))}
+          </div>
+        )}
       </div>
 
       {multi && (
@@ -156,12 +200,12 @@ function CategoryShowcase({ category, items, priority = false }) {
           <PagerButton onClick={() => go(-1)} label={`Página anterior de ${category}`}>
             <ChevronLeft size={20} />
           </PagerButton>
-          <PageDots total={pages.length} current={page} onSelect={setPage} category={category} />
+          <PageDots total={pages.length} current={safePage} onSelect={setPage} category={category} />
           <PagerButton onClick={() => go(1)} label={`Página siguiente de ${category}`}>
             <ChevronRight size={20} />
           </PagerButton>
           <span className="sr-only" aria-live="polite">
-            Página {page + 1} de {pages.length}
+            Página {safePage + 1} de {pages.length}
           </span>
         </div>
       )}
@@ -174,7 +218,7 @@ export default function Products() {
   useReveal(ref)
 
   return (
-    <section ref={ref} id="productos" className="scroll-mt-16 bg-peach/50 py-24 md:py-32">
+    <section ref={ref} id="productos" className="scroll-mt-24 bg-peach/50 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div data-reveal="0" className="mb-16 max-w-2xl">
           <h2 className="font-serif text-4xl font-bold leading-tight text-ink md:text-5xl">

@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { catalogConfig } from '../data/productsData'
 
 // Foto de Unsplash con una gran pared vacía arriba: el texto va libre sobre ese espacio.
 const BG =
@@ -16,6 +17,16 @@ export default function Hero() {
 
       <div className="animate-fade-up relative mx-auto w-full max-w-7xl px-5 pb-16 pt-12 md:px-10 md:pt-14">
         <div className="max-w-5xl">
+          <div className="mb-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-gold/40 bg-cream/95 px-4 py-1.5 shadow-[0_4px_16px_rgba(43,47,51,0.08)] backdrop-blur-md">
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate sm:text-[0.8rem]">
+              Catálogo {catalogConfig.currentMonth}
+            </span>
+            <span aria-hidden="true" className="hidden text-gold sm:inline">·</span>
+            <span className="hidden text-sm font-semibold text-ink-soft sm:inline">
+              {catalogConfig.badgeSubtitle}
+            </span>
+          </div>
+
           <h1 className="font-serif text-4xl font-bold leading-[1.1] tracking-tight text-ink drop-shadow-lg sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
             Dale a tu vida un toque cálido, útil y divertido
           </h1>
