@@ -2,15 +2,21 @@ import { useRef } from 'react'
 import { House, Headphones, Shirt, Gift, Sparkles } from 'lucide-react'
 import useReveal from '../hooks/useReveal'
 
+const slug = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 const categories = [
-  { name: 'Hogar', href: '#productos-hogar', desc: 'Comodidad y orden para tu casa', Icon: House, bg: 'bg-peach-deep' },
-  { name: 'Tecnología', href: '#productos-tecnologia', desc: 'Innovación para tu día a día', Icon: Headphones, bg: 'bg-stone' },
-  { name: 'Moda', href: '#productos', desc: 'Estilo para todos los días', Icon: Shirt, bg: 'bg-blush' },
-  { name: 'Accesorios', href: '#productos', desc: 'Detalles que hacen la diferencia', Icon: Gift, bg: 'bg-peach-deep' },
-  { name: 'Novedades', href: '#productos-novedades', desc: 'Lo nuevo que acaba de llegar', Icon: Sparkles, bg: 'bg-stone' },
+  { name: 'Hogar', desc: 'Comodidad y orden para tu casa', Icon: House, bg: 'bg-peach-deep' },
+  { name: 'Tecnología', desc: 'Innovación para tu día a día', Icon: Headphones, bg: 'bg-stone' },
+  { name: 'Moda', desc: 'Estilo para todos los días', Icon: Shirt, bg: 'bg-blush' },
+  { name: 'Accesorios', desc: 'Detalles que hacen la diferencia', Icon: Gift, bg: 'bg-peach-deep' },
+  { name: 'Novedades', desc: 'Lo nuevo que acaba de llegar', Icon: Sparkles, bg: 'bg-stone' },
 ]
 
-export default function Categories() {
+export default function Categories({ availableCategories = new Set() }) {
   const ref = useRef(null)
   useReveal(ref)
 
@@ -26,11 +32,13 @@ export default function Categories() {
       </div>
 
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
-        {categories.map(({ name, href, desc, Icon, bg }, i) => (
-          <a
-            key={name}
-            id={`cat-${name.toLowerCase()}`}
-            href={href}
+        {categories.map(({ name, desc, Icon, bg }, i) => {
+          const href = availableCategories.has(name) ? `#productos-${slug(name)}` : '#productos'
+          return (
+            <a
+              key={name}
+              id={`cat-${slug(name)}`}
+              href={href}
             data-reveal={i}
             className="group flex flex-col items-start rounded-3xl border border-gold/25 bg-white/70 p-6 transition-[transform,box-shadow,border-color] duration-200 ease-[var(--ease-snap)] hover:-translate-y-1.5 hover:border-slate/30 hover:shadow-[0_14px_30px_rgba(43,47,51,0.12)] active:scale-[0.97]"
           >
@@ -40,7 +48,8 @@ export default function Categories() {
             <h3 className="mt-5 text-lg font-bold text-ink">{name}</h3>
             <p className="mt-1 text-base leading-relaxed text-ink-soft">{desc}</p>
           </a>
-        ))}
+          )
+        })}
       </div>
     </section>
   )
